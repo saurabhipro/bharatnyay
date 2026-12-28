@@ -1,0 +1,78 @@
+# BharatNyay and Sulhe on one server. Steps: GO_LIVE.md
+name: bharatnyay
+x-sulhe: &sulhe
+  image: sulhe:${TAG:-latest}
+  restart: unless-stopped
+  environment: &env
+    DATABASE_URL: postgresql://sulhe:${SULHE_DB_PASSWORD:?Set SULHE_DB_PASSWORD in .env}@db:5432/sulhe
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASS: ${SMTP_PASS:-}
+    SMTP_FROM: ${SMTP_FROM:-}
+  volumes: [files:/data/files]
+  logging: &log { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      SULHE_DB_PASSWORD: ${SULHE_DB_PASSWORD}
+    volumes: [db:/var/lib/postgresql/data, ./db-init.sh:/docker-entrypoint-initdb.d/10-sulhe.sh:ro]
+    healthcheck: { test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U sulhe -d sulhe"], interval: 5s, timeout: 3s, retries: 30 }
+    logging: *log
+
+  migrate:
+    <<: *sulhe
+    build: ../../backend
+    restart: "no"
+    command: [npm, run, -s, "sulhe:migrate"]
+    depends_on: { db: { condition: service_healthy } }
+
+  sulhe:
+    <<: *sulhe
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck: { test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 10s, timeout: 5s, retries: 12, start_period: 10s }
+
+  worker:
+    <<: *sulhe
+    command: [node, --disable-warning=MODULE_TYPELESS_PACKAGE_JSON, src/server/worker.ts]
+    init: true
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  web:
+    build: ../../bharatnyay_website
+    image: bharatnyay-web:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      SULHE_URL: http://sulhe:3000
+      SULHE_PLATFORM: ${SULHE_PLATFORM:-bharatnyay}
+      SULHE_KEY: ${SULHE_KEY:-}
+      TRUST_PROXY: "1"
+    init: true
+    depends_on: { sulhe: { condition: service_healthy } }
+    healthcheck: { test: [CMD, node, -e, "fetch('http://127.0.0.1:4000/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 10s, timeout: 5s, retries: 12 }
+    logging: *log
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment: { SITE_DOMAIN: "${SITE_DOMAIN:?Set SITE_DOMAIN in .env}" }
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, ./sites:/etc/caddy/sites:ro, caddy:/data]
+    depends_on: { web: { condition: service_healthy } }
+    logging: *log
+
+  backup:
+    image: postgres:17
+    restart: unless-stopped
+    environment: { PGPASSWORD: "${POSTGRES_PASSWORD}", KEEP_DAYS: "${BACKUP_KEEP_DAYS:-14}" }
+    volumes: [files:/files:ro, "${BACKUP_DIR:-./backups}:/backups", ./backup.sh:/backup.sh:ro]
+    command: [bash, /backup.sh, loop]
+    init: true
+    depends_on: { db: { condition: service_healthy } }
+    logging: *log
+
+volumes: { db: , files: , caddy: }
