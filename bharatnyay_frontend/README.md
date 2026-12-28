@@ -1,6 +1,6 @@
 # BharatNyay website and workspace
 
-React + TypeScript + Tailwind client, Express server. All copy comes from the Odoo addon `bharatnyay_addons/bharatnyay_website`.
+React + TypeScript + Tailwind client, Express server. The copy first came from the old Odoo addon `bharatnyay_website`, which is kept in the git history.
 
 ```
 client/            Vite app
