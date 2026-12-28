@@ -1,0 +1,7 @@
+[Unit]
+Description=Sulhe backup
+
+[Service]
+Type=oneshot
+User=sulhe
+ExecStart=/opt/sulhe/backup.sh

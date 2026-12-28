@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-preview/
+server/data/
+*.log
+render/.work/
+snapshots/

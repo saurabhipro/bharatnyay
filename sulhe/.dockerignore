@@ -1,0 +1,7 @@
+node_modules
+.next
+.env*
+.sulhe-files
+.postgres-data
+.git
+*.tsbuildinfo

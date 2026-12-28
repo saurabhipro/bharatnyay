@@ -1,0 +1,19 @@
+[Unit]
+Description=BharatNyay website and workspace
+After=network.target sulhe.service
+
+[Service]
+User=bnweb
+WorkingDirectory=/opt/bharatnyay-web/server
+EnvironmentFile=/etc/sulhe/web.env
+ExecStart=/opt/sulhe/node/bin/node src/index.ts
+Restart=always
+RestartSec=5
+MemoryMax=300M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

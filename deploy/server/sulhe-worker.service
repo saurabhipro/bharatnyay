@@ -1,0 +1,23 @@
+[Unit]
+Description=Sulhe worker (case packs, email)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=sulhe
+WorkingDirectory=/opt/sulhe/app
+EnvironmentFile=/etc/sulhe/sulhe.env
+Environment=PG_POOL=2
+ExecStart=/opt/sulhe/node/bin/node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/server/worker.ts
+Restart=always
+RestartSec=5
+MemoryMax=600M
+CPUWeight=30
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/sulhe
+
+[Install]
+WantedBy=multi-user.target

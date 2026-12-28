@@ -1,0 +1,23 @@
+[Unit]
+Description=Sulhe backend
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=sulhe
+WorkingDirectory=/opt/sulhe/app
+EnvironmentFile=/etc/sulhe/sulhe.env
+ExecStart=/opt/sulhe/node/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100
+Restart=always
+RestartSec=5
+# this server is shared with two Odoo sites: never take more than this
+MemoryMax=800M
+CPUWeight=60
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/sulhe /opt/sulhe/app/.next
+
+[Install]
+WantedBy=multi-user.target

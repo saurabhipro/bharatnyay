@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /desk
+Disallow: /my-case
+Disallow: /bn/
+Disallow: /api/
+Sitemap: https://bharatnyay.com/sitemap.xml
