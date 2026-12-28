@@ -1,0 +1,7 @@
+# Sulhe's own pages on their own address. Copy to sulhe.caddy and put in the real name.
+# The API stays inside the server: front ends reach it on the private network.
+sulhe.example.in {
+	encode zstd gzip
+	respond /api/* 404
+	reverse_proxy sulhe:3000
+}

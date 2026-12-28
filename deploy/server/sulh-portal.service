@@ -1,0 +1,22 @@
+[Unit]
+Description=Sulhe Dubai workspace (sign-in and desk)
+After=network.target
+
+[Service]
+User=sulhweb
+WorkingDirectory=/opt/sulh/portal
+EnvironmentFile=/etc/sulhe/sulh-portal.env
+ExecStart=/opt/sulhe/node/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3200
+Restart=always
+RestartSec=5
+# this server is shared with BharatNyay and two Odoo sites: never take more than this
+MemoryMax=500M
+CPUWeight=40
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/opt/sulh/portal/.next
+
+[Install]
+WantedBy=multi-user.target

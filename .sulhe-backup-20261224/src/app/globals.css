@@ -1,0 +1,871 @@
+@import "tailwindcss";
+
+:root {
+  --parchment: #f7f2ea;
+  --parchment-deep: #f3ebdf;
+  --sand: #e7dccb;
+  --heading: #8f5e32;
+  --bronze: #7a542e;
+  --ink: #3c342c;
+  --muted: #6f675e;
+  --line: #e5d8c6;
+  --palm: #1b7a45;
+  --palm-dark: #145c38;
+  --card: #fffdf8;
+  --clay: #8c3a32;
+  --selection: #ead9c2;
+  --tint: #b9a58c;
+  --font-ui: var(--font-jakarta);
+  --font-ui-ar: var(--font-arabic);
+  --font-ui-ar-display: var(--font-naskh);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-parchment: var(--parchment);
+  --color-parchment-deep: var(--parchment-deep);
+  --color-sand: var(--sand);
+  --color-heading: var(--heading);
+  --color-bronze: var(--bronze);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-palm: var(--palm);
+  --color-palm-dark: var(--palm-dark);
+  --color-card: var(--card);
+  --color-clay: var(--clay);
+  --font-sans: var(--font-ui), var(--font-ui-ar), ui-sans-serif, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(900px 420px at 100% -10%, rgba(255, 255, 255, 0.85), transparent 55%),
+    linear-gradient(180deg, var(--parchment) 0%, var(--parchment-deep) 100%);
+  color: var(--ink);
+  font-family: var(--font-ui), var(--font-ui-ar), ui-sans-serif, sans-serif;
+}
+
+[lang="ar"] {
+  font-family: var(--font-ui-ar), var(--font-ui), ui-sans-serif, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-ui), var(--font-ui-ar), ui-sans-serif, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+[lang="ar"] .font-display {
+  font-family: var(--font-ui-ar-display), var(--font-ui-ar), serif;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--bronze);
+  outline-offset: 3px;
+}
+
+[id] {
+  scroll-margin-top: 7.5rem;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 0.55s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .rise {
+    animation: none;
+  }
+}
+
+.hero-tint {
+  background: var(--tint);
+  mix-blend-mode: color;
+}
+
+html:not([data-theme]) .hero-tint,
+html[data-theme="sand"] .hero-tint {
+  display: none;
+}
+
+.wordmark {
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+
+.wordmark-ar {
+  font-family: var(--font-ui-ar), sans-serif;
+  font-weight: 700;
+}
+
+.wordmark-latin {
+  font-family: var(--font-ui), sans-serif;
+  font-weight: 600;
+}
+
+/* ───────────── Skyline scene: towers over drifting water ───────────── */
+
+/* Every page hero shares one height, so the skyline looks identical everywhere.
+   The image spans the full width (56.25vw tall) and sits 8vw below the section, hiding most
+   of the reflection. The Burj Khalifa's tip is 21% (12vw) down the image, so 38vw keeps
+   the whole tower visible and only crops empty sky. */
+.scene-section {
+  min-height: max(38vw, clamp(400px, min(48vw, 100svh - 7.5rem), 760px));
+}
+
+/* Per-slide landmark (Palm Jumeirah, Ain Dubai) crossfading over the skyline */
+.hero-alt {
+  object-position: 70% 50%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.hero-alt[data-show] {
+  opacity: 1;
+}
+
+/* Sits exactly like the skyline (shared waterline), but always covers the section */
+.hero-alt-scene {
+  inset-inline: 0;
+  bottom: -8vw;
+  aspect-ratio: 16 / 9;
+  min-height: calc(100% + 8vw);
+}
+
+/* Ain Dubai: rim, spokes and capsules turn slowly about the hub, like the real wheel */
+.wheel-spin {
+  animation: wheel-turn 90s linear infinite;
+}
+
+.scene-section:hover .wheel-spin {
+  animation-play-state: paused;
+}
+
+.wheel-rim {
+  fill: none;
+  stroke: #d8beae;
+  stroke-width: 5;
+}
+
+.wheel-spoke {
+  stroke: #dcc6b7;
+  stroke-width: 1;
+}
+
+.wheel-solid {
+  fill: #d8beae;
+}
+
+.wheel-leg {
+  fill: none;
+  stroke: #d8beae;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+@keyframes wheel-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-spin {
+    animation: none;
+  }
+}
+
+[dir="rtl"] .hero-alt {
+  scale: -1 1;
+}
+
+.scene {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -8vw;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+/* Phones: the text sits on its own, and the landmarks get a band below it, zoomed in on
+   the Burj Khalifa / the wheel / the palm instead of shrinking the whole panorama */
+@media (max-width: 640px) {
+  .scene-section {
+    min-height: 0;
+    padding-bottom: 58vw;
+  }
+  .scene,
+  .hero-alt-scene {
+    inset-inline: auto;
+    width: 180vw;
+    min-height: 0;
+    bottom: -14vw;
+    mask: linear-gradient(to bottom, transparent, #000 18%);
+  }
+  .scene {
+    left: -55vw;
+  }
+  .hero-alt-scene {
+    left: -75vw;
+  }
+  .hero-palm {
+    inset: auto 0 0;
+    height: 78vw;
+    object-position: 72% 50%;
+    mask: linear-gradient(to bottom, transparent, #000 22%);
+  }
+}
+
+/* Water: a soft band with drifting light ripples */
+.scene-water {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 11.2cqw;
+  background: repeating-linear-gradient(
+      100deg,
+      transparent 0 22px,
+      rgba(255, 255, 255, 0.22) 22px 24px,
+      transparent 24px 60px
+    ),
+    linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.12));
+  background-size: 240px 100%, 100% 100%;
+  mask: linear-gradient(to bottom, transparent, #000 35%, #000);
+  animation: water-drift 14s linear infinite;
+  opacity: 0.8;
+}
+
+@keyframes water-drift {
+  to {
+    background-position: 240px 0, 0 0;
+  }
+}
+
+/* Gulls drifting over the towers */
+.scene-gulls {
+  position: absolute;
+  top: 18%;
+  left: 0;
+  width: 4cqw;
+  min-width: 34px;
+  animation: gulls 60s linear infinite;
+  animation-delay: -12s;
+}
+
+.scene-gulls svg {
+  width: 100%;
+  fill: none;
+  stroke: var(--heading);
+  stroke-opacity: 0.45;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  animation: flap 1.4s ease-in-out infinite;
+}
+
+@keyframes gulls {
+  from {
+    transform: translate(-10cqw, 0);
+  }
+  50% {
+    transform: translate(50cqw, -2cqw);
+  }
+  to {
+    transform: translate(110cqw, 1cqw);
+  }
+}
+
+@keyframes flap {
+  50% {
+    transform: scaleY(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-water,
+  .scene-gulls,
+  .scene-gulls svg {
+    animation: none;
+  }
+}
+
+/* ───────────── Process explainer: a case file walking through six stations ───────────── */
+
+.px {
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--card);
+  padding: 1.5rem;
+}
+
+.px-track {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.px-track li {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+
+.px-track li:last-child {
+  flex: none;
+}
+
+.px-track button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--muted);
+  transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.3s;
+}
+
+.px-track li[data-state="done"] button {
+  border-color: var(--palm);
+  color: var(--palm);
+}
+
+.px-track li[data-state="now"] button {
+  border-color: var(--palm);
+  background: var(--palm);
+  color: #fff;
+  transform: scale(1.12);
+  outline: 6px solid var(--line);
+}
+
+.px-rail {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  margin-inline: 6px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.px-rail span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 0;
+  background: var(--palm);
+}
+
+.px-track li[data-state="done"] .px-rail span {
+  width: 100%;
+}
+
+.px-track li[data-state="now"] .px-rail span {
+  animation: px-fill var(--px-ms) linear forwards;
+}
+
+.px[data-running="false"] .px-track li[data-state="now"] .px-rail span {
+  animation-play-state: paused;
+}
+
+@keyframes px-fill {
+  to {
+    width: 100%;
+  }
+}
+
+.px-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 2rem;
+  align-items: center;
+  margin-top: 1.75rem;
+}
+
+.px-stage {
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, var(--parchment), var(--sand));
+  overflow: hidden;
+  animation: px-in 0.5s ease both;
+}
+
+.px-copy {
+  animation: px-in 0.5s 0.1s ease both;
+}
+
+@keyframes px-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.px-count {
+  margin-bottom: 0.5rem;
+  color: var(--bronze);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.px-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--parchment);
+  color: var(--bronze);
+  font-size: 0.85rem;
+}
+
+.px-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+  color: var(--palm);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Scene pieces */
+.px-scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  width: 100%;
+  padding: 1.5rem;
+  color: var(--heading);
+}
+
+.px-person {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  flex: none;
+  font-size: 0.75rem;
+}
+
+.px-person i {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 4px 14px rgba(40, 30, 20, 0.08);
+  color: var(--palm);
+}
+
+.px-person[data-tone="other"] i {
+  color: var(--bronze);
+}
+
+.px-person b {
+  font-weight: 600;
+}
+
+.px-sheet {
+  position: relative;
+  display: grid;
+  gap: 0.55rem;
+  width: 150px;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 10px 26px rgba(40, 30, 20, 0.1);
+  color: var(--palm);
+}
+
+.px-line {
+  display: block;
+  height: 7px;
+  width: 0;
+  border-radius: 4px;
+  background: var(--sand);
+  animation: px-type 0.6s ease forwards;
+}
+
+.px-line.px-short {
+  --px-w: 60%;
+}
+
+.px-line.px-done {
+  width: var(--px-w, 100%);
+  animation: none;
+}
+
+@keyframes px-type {
+  to {
+    width: var(--px-w, 100%);
+  }
+}
+
+.px-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  justify-self: start;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: var(--parchment);
+  color: var(--bronze);
+  font-size: 0.7rem;
+  opacity: 0;
+  animation: px-pop 0.4s ease forwards;
+}
+
+@keyframes px-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Step 2: a lens sweeps the file, ticks appear */
+.px-lens {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: var(--bronze);
+  animation: px-sweep 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes px-sweep {
+  to {
+    transform: translate(90px, 40px);
+  }
+}
+
+.px-ticks {
+  display: grid;
+  gap: 0.6rem;
+  color: var(--palm);
+}
+
+.px-ticks svg {
+  opacity: 0;
+  animation: px-pop 0.4s ease forwards;
+}
+
+/* Step 3: an envelope travels to the other side */
+.px-lane {
+  position: relative;
+  flex: 1;
+  max-width: 180px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--bronze) 0 6px, transparent 6px 12px);
+  opacity: 0.6;
+}
+
+.px-letter {
+  position: absolute;
+  top: -13px;
+  left: 0;
+  color: var(--palm);
+  animation: px-send 2.6s ease-in-out infinite;
+}
+
+[dir="rtl"] .px-letter {
+  left: auto;
+  right: 0;
+  animation-name: px-send-rtl;
+}
+
+@keyframes px-send {
+  0% {
+    transform: translateX(0) rotate(-8deg);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(150px) rotate(6deg);
+    opacity: 0;
+  }
+}
+
+@keyframes px-send-rtl {
+  0% {
+    transform: translateX(0) rotate(8deg);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-150px) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+/* Step 4: papers drop into a shared folder from both sides */
+.px-folder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 110px;
+  height: 110px;
+  color: var(--palm);
+}
+
+.px-drop {
+  position: absolute;
+  top: 0;
+  color: var(--bronze);
+  opacity: 0;
+  animation: px-drop-start 1.2s ease forwards;
+}
+
+.px-from-end {
+  animation-name: px-drop-end;
+}
+
+@keyframes px-drop-start {
+  from {
+    opacity: 0;
+    transform: translate(-60px, -10px) rotate(-20deg);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(0, 40px);
+  }
+}
+
+@keyframes px-drop-end {
+  from {
+    opacity: 0;
+    transform: translate(60px, -10px) rotate(20deg);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(0, 40px);
+  }
+}
+
+/* Step 5: three video tiles, each takes a turn speaking */
+.px-meet {
+  gap: 0.75rem;
+}
+
+.px-tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: 96px;
+  padding: 0.9rem 0.5rem 0.7rem;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--heading);
+  color: #fff;
+  font-size: 0.72rem;
+  animation: px-speak 3.9s ease-in-out infinite;
+}
+
+.px-tile[data-tone="neutral"] {
+  background: var(--palm);
+}
+
+.px-tile b {
+  font-weight: 600;
+}
+
+@keyframes px-speak {
+  0%,
+  33% {
+    border-color: #f5c66b;
+    box-shadow: 0 0 0 4px rgba(245, 198, 107, 0.25);
+  }
+  34%,
+  100% {
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+.px-wave {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.px-wave i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.7;
+  animation: px-bar 0.8s ease-in-out infinite alternate;
+}
+
+.px-wave i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.px-wave i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes px-bar {
+  from {
+    transform: scaleY(0.3);
+  }
+}
+
+/* Step 6: a signature is drawn and the stamp lands */
+.px-award {
+  width: 180px;
+  padding-bottom: 2.6rem;
+}
+
+.px-sign {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  width: 110px;
+  fill: none;
+  stroke: var(--heading);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: px-draw 1.6s 0.4s ease forwards;
+}
+
+@keyframes px-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.px-pen {
+  position: absolute;
+  left: 14px;
+  bottom: 22px;
+  color: var(--bronze);
+  animation: px-pen 1.6s 0.4s ease forwards;
+}
+
+@keyframes px-pen {
+  to {
+    transform: translateX(104px);
+    opacity: 0;
+  }
+}
+
+.px-stamp {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--palm);
+  border-radius: 50%;
+  color: var(--palm);
+  opacity: 0;
+  animation: px-stamp 0.5s 2.1s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
+}
+
+@keyframes px-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-25deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-12deg);
+  }
+}
+
+@media (max-width: 768px) {
+  .px {
+    padding: 1rem;
+    border-radius: 22px;
+  }
+  .px-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .px-stage {
+    min-height: 200px;
+  }
+  .px-track button {
+    width: 34px;
+    height: 34px;
+  }
+  .px-track button svg {
+    width: 15px;
+    height: 15px;
+  }
+  .px-rail {
+    margin-inline: 3px;
+  }
+  .px-scene {
+    gap: 0.6rem;
+    padding: 1rem 0.5rem;
+  }
+  .px-tile {
+    width: 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px *,
+  .px-stage,
+  .px-copy {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

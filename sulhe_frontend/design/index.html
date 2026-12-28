@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sulhe Dubai website</title>
+<meta name="claude:search" content="Website design for Sulhe, a Dubai dispute resolution law firm, in English and Arabic. Scrolling flies a camera through a 3D miniature Dubai from sunrise to night, ending in a majlis hearing room. Below are practice windows that open, a creek crossing showing case stages, a bilingual law book, a question wheel, a contact form and a sign-in panel. Law firm landing page, 3D scroll site.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@400..700&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{const l=localStorage.getItem('sulhe-lang');if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl'}}catch{}</script>
+</head>
+<body>
+<a class="skip" href="#practice" data-t="skip">Skip to content</a>
+<header id="head"><div class="wrap">
+  <a class="brand" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l5.3 7.2 8.9-1.4-1.4 8.9L40 20l-7.2 5.3 1.4 8.9-8.9-1.4L20 38l-5.3-5.2-8.9 1.4 1.4-8.9L0 20l7.2-3.3-1.4-8.9 8.9 1.4z" fill="currentColor"/><path d="M12 29V19.500c0-4 4.200-5 8-9.500 3.800 4.500 8 5.500 8 9.500V29h-4.600v-8.200c0-2-1.700-2.900-3.400-4.700-1.700 1.800-3.400 2.700-3.400 4.700V29z" class="hole"/></svg><b data-t="name">Sulhe</b></a>
+  <nav id="nav" aria-label="Main"></nav>
+  <button type="button" id="lang" class="plain" lang="ar">العربية</button>
+  <button type="button" id="signin" class="plain" data-t="signin">Sign in</button>
+  <a class="btn" href="#contact" data-t="start">Start a case</a>
+  <button type="button" id="menub" class="plain" aria-expanded="false" aria-controls="nav" data-t="menu">Menu</button>
+</div></header>
+
+<main>
+<section id="top" class="journey" data-tone="light"><div class="pin" id="pin">
+  <canvas id="city" role="img" aria-label="A miniature model of Dubai with its landmarks, the creek and the old quarter"></canvas>
+  <i class="shade" aria-hidden="true"></i>
+  <div class="hero wrap"><div>
+    <p class="eye" data-t="hero.eye">Dispute resolution law firm, Dubai</p>
+    <h1><span data-t="name">Sulhe</span></h1>
+    <p class="motto" data-t="hero.motto">Sulh is the Arabic word for a dispute that ends in agreement.</p>
+    <p class="lede" data-t="hero.p">We help companies and families in the Emirates settle disputes.</p>
+    <p class="acts"><a class="btn" href="#contact" data-t="start">Start a case</a><button type="button" class="link" id="fly" data-t="hero.go">Fly through Dubai</button></p>
+  </div></div>
+  <div id="steps"></div>
+  <ol id="ticks"></ol>
+</div></section>
+
+<section class="state" data-tone="dark"><div class="wrap"><h2 data-t="state.h"></h2><p class="lede" data-t="state.p"></p><dl id="facts"></dl></div></section>
+
+<section id="practice" data-tone="light"><div class="wrap"><div class="top"><h2 data-t="practice.h"></h2><p class="lede" data-t="practice.p"></p></div><ul id="windows"></ul></div></section>
+
+<section id="path" data-tone="dark"><div class="sea"><div class="wrap top"><h2 data-t="path.h"></h2><p class="lede" data-t="path.p"></p></div>
+  <div class="creek" aria-hidden="true">
+    <svg class="bank" viewBox="0 0 1440 190" preserveAspectRatio="xMidYMax slice"><g fill="#2c9396"><path d="M0 190V96h52V52h12V30h38v22h12v44h40V120h44V74h10V56h32v18h10v46h52v70zM1440 190h-250v-46h26v-34h30v34h20V92h26V40l8-34 8 34v52h20v52h24V72h34v72h24v-34h30z"/></g><g fill="#0c5c64"><path d="M70 38h6v26h-6zM80 38h6v26h-6zM90 38h6v26h-6zM210 62h5v20h-5zM219 62h5v20h-5zM228 62h5v20h-5z"/></g><g fill="#ffcf94"><path d="M16 128h12v22H16zM120 132h10v20h-10zM168 142h12v24h-12zM276 138h10v18h-10zM1224 126h6v8h-6zM1236 126h6v8h-6zM1236 142h6v8h-6zM1286 108h5v8h-5zM1296 132h5v8h-5zM1286 156h5v8h-5zM1350 90h6v8h-6zM1362 108h6v8h-6zM1350 126h6v8h-6zM1404 124h7v9h-7z"/></g></svg>
+    <i class="wave w1"></i><div id="boat"><svg viewBox="0 0 220 210"><path d="M92 150L96 12l5 0 3 138z" fill="#5a3320"/><path d="M30 118C70 96 112 50 134 4c18 46 18 84 4 118-30 8-70 8-108-4z" fill="#fff6ea"/><path d="M134 4c18 46 18 84 4 118-14 4-30 6-46 6 30-30 44-74 42-124z" fill="#f3d3b1"/><path d="M8 138c30 14 150 18 204-10-10 34-26 54-48 58H62C38 182 18 164 8 138z" fill="#7a4527"/><path d="M8 138c30 14 150 18 204-10l-3 10c-54 24-164 22-196 9z" fill="#f2a53a"/></svg></div><i class="wave w2"></i><i class="wave w3"></i>
+  </div></div>
+  <div class="wrap"><ol id="stages"></ol></div></section>
+
+<section id="law" data-tone="light"><div class="wrap"><div class="law-t"><h2 data-t="law.h"></h2><p class="lede" data-t="law.p"></p><div id="chapters"></div></div>
+  <div class="book" id="book" dir="ltr"><div class="cover"></div><div class="edge"></div><article class="pg l" lang="en"></article><article class="pg r" lang="ar" dir="rtl"></article><div class="leaf" hidden><article class="pg f"></article><article class="pg b"></article></div></div>
+  <div class="turn"><button type="button" id="prev" class="round"><span aria-hidden="true">←</span></button><span id="folio" aria-live="polite"></span><button type="button" id="next" class="round"><span aria-hidden="true">→</span></button><button type="button" id="copy" class="btn" hidden></button></div>
+</div></section>
+
+<section id="questions" data-tone="light"><div class="wrap"><div class="q-t"><h2 data-t="faq.h"></h2><p class="lede" data-t="faq.p"></p><ul id="qs"></ul></div>
+  <div class="q-w"><div class="wheel" id="wheel"><svg viewBox="0 0 400 430" aria-hidden="true"><g fill="none" stroke="#0b3f47" stroke-width="9" stroke-linecap="round"><path d="M200 200L118 420M200 200l82 220"/></g><path d="M80 416h240v12H80z" fill="#0b3f47"/></svg><div class="rim" id="rim"><svg viewBox="0 0 400 400" aria-hidden="true" id="spokes"></svg></div><i class="hub"></i></div>
+  <div class="ans" aria-live="polite"><h3 id="aq"></h3><p id="aa"></p></div></div></div></section>
+
+<section id="contact" data-tone="dark"><div class="night" id="night"><i class="shade" aria-hidden="true"></i></div><div class="wrap"><div class="card"><h2 data-t="contact.h"></h2><p data-t="contact.p"></p>
+  <form id="form" novalidate><label for="f-name"><span data-t="contact.name"></span><input id="f-name" name="name" autocomplete="name"></label><label for="f-email"><span data-t="contact.email"></span><input id="f-email" name="email" type="email" autocomplete="email" dir="ltr"></label><label for="f-topic"><span data-t="contact.topic"></span><select id="f-topic" name="topic"></select></label><label for="f-msg"><span data-t="contact.msg"></span><textarea id="f-msg" name="msg" rows="4"></textarea></label><button class="btn" data-t="contact.send"></button><p id="said" role="status"></p></form></div>
+  <dl id="info"></dl></div></section>
+</main>
+<footer data-tone="dark"><div class="wrap"><div><b class="big"><span lang="en">Sulhe</span> <span lang="ar">صُلح</span></b><p data-t="foot.p"></p></div><nav id="fnav" aria-label="Footer"></nav><p class="legal" data-t="foot.legal"></p><a href="#top" data-t="foot.top"></a></div></footer>
+
+<dialog id="sign" aria-labelledby="sign-h"><button type="button" class="x" id="signx">×</button><h2 id="sign-h" data-t="sign.h"></h2><p data-t="sign.p"></p><div id="doors"></div><p id="signn" role="status"></p></dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="module" src="site.js"></script>
+</body>
+</html>
