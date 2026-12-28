@@ -1,4 +1,4 @@
-/* All copy comes from the existing BharatNyay Odoo site (bharatnyay_addons/bharatnyay_website). */
+/* All copy comes from the old BharatNyay Odoo site. */
 export const COMPANY = {
   name: 'BharatNyay', motto: 'Click Karo! Resolve Karo!', legal: 'Vighnaharta Lawtech Solutions Private Limited',
   office: '402, Tower–1, Unitech Cascade, Sector PI-2, Noida, Gautam Buddha Nagar, Uttar Pradesh – 201301',

@@ -1,6 +1,6 @@
 # BharatNyay website and workspace
 
-React + TypeScript + Tailwind client, Express server. The copy first came from the old Odoo addon `bharatnyay_website`, which is kept in the git history.
+React + TypeScript + Tailwind client, Express server. The copy first came from the old Odoo addon `bharatnyay_website` (same name as this folder), which is kept in the git history.
 
 ```
 client/            Vite app
@@ -24,7 +24,7 @@ The courtroom model, its renderer and the earlier design studies stay in the `bh
 
 ## Run
 
-Node 24. Sulhe must be running first, see `../sulhe/BACKEND.md`.
+Node 24. Sulhe must be running first, see `../backend/BACKEND.md`.
 
 ```
 cd client && npm ci && npm run build
@@ -37,7 +37,7 @@ Server settings: `SULHE_URL`, `SULHE_PLATFORM` (bharatnyay), `SULHE_KEY` (requir
 
 `npm run build:preview` in `client` makes a self-contained copy in `dist-preview` with invented cases and no server. Its forms never send anything.
 
-Checks: `npm test` and `npm run typecheck` in `server`. `npm run build` in `client` checks types too. Going live: `../deploy/GO_LIVE.md`.
+Checks: `npm test` and `npm run typecheck` in `server`. `npm run build` in `client` checks types too. Going live: `../accessories/deploy/GO_LIVE.md`.
 
 ## Changing the books and hearings
 

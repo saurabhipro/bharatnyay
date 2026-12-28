@@ -7,4 +7,4 @@ The public website (English and Arabic) and the small server in front of Sulhe.
 - `design`: the approved design the site was built from.
 
 `SITE_BASE=/sulh npm run build` builds for bharatnyay.com/sulh. Leave `SITE_BASE` out for a domain of its own.
-Running it and moving it to sulh.com: `deploy/SERVER.md`.
+Running it and moving it to sulh.com: `accessories/deploy/SERVER.md`.

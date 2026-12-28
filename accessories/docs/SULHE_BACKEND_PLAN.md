@@ -1,5 +1,7 @@
 # BharatNyay on Sulhe: plan
 
+> Folder names changed on 28 December 2026: `sulhe` is now `backend`, `bharatnyay_frontend` is now `bharatnyay_website`, and `deploy` is in `accessories`. The text below uses the old names.
+
 Goal: one backend (Sulhe) holding all data, with a separate front end for each brand. BharatNyay is the first to go live.
 
 ## Progress, 16 December 2026

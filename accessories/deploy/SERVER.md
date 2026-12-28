@@ -36,8 +36,8 @@ Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` to `/etc/
 
 Build here, then copy. Never copy `.env` files.
 
-- Website: `npm run build` in `bharatnyay_frontend/client`, then `rsync -a dist/ bharat:/opt/bharatnyay-web/client/dist/`. No restart.
-- Sulhe: run `/opt/sulhe/backup.sh` as user `sulhe`, build in a clean copy (`npm ci --ignore-scripts`, `npm run build`, `npm prune --omit=dev`), rsync it to `/opt/sulhe/app/`, `chown -R sulhe:sulhe /opt/sulhe/app/.next`, run `sulhe migrate`, then `systemctl restart sulhe sulhe-worker`.
+- Website: `npm run build` in `bharatnyay_website/client`, then `rsync -a dist/ bharat:/opt/bharatnyay-web/client/dist/`. No restart.
+- Sulhe (folder `backend`): run `/opt/sulhe/backup.sh` as user `sulhe`, build in a clean copy (`npm ci --ignore-scripts`, `npm run build`, `npm prune --omit=dev`), rsync it to `/opt/sulhe/app/`, `chown -R sulhe:sulhe /opt/sulhe/app/.next`, run `sulhe migrate`, then `systemctl restart sulhe sulhe-worker`.
 
 After rsync, move `/opt/sulhe/app/.next/server/route-cache` aside (into the backup folder) before the restart: Next.js otherwise keeps serving pages from the old build.
 
@@ -53,7 +53,7 @@ A second firm beside BharatNyay: its own website, workspace, cookie (`sulh_sessi
 |---|---|
 | Website and the way in | service `sulh-web`, `/opt/sulh/web`, port 4200 (local only) |
 | Workspace | service `sulh-portal`, `/opt/sulh/portal`, port 3200 (local only) |
-| Settings | `/etc/sulhe/sulh-web.env` (holds the key), `/etc/sulhe/sulh-portal.env`; examples in `deploy/server` |
+| Settings | `/etc/sulhe/sulh-web.env` (holds the key), `/etc/sulhe/sulh-portal.env`; examples in `accessories/deploy/server` |
 | nginx | `snippets/sulh-path.conf`, included once in `sites-available/bharatnyay` |
 | Copy from before | `/root/backups/before-sulh-20261224` |
 
@@ -61,13 +61,13 @@ A second firm beside BharatNyay: its own website, workspace, cookie (`sulh_sessi
 - Messages from its contact form: `sulhe inquiries --platform sulh`. No email is sent for them.
 - Password link: `sulhe user --platform sulh --email NAME`. A new admin: add `--admin EMAIL --name NAME` instead.
 - Never run `sulhe platform --code sulh` again without putting the new key in `sulh-web.env`: it replaces the key.
-- PDFs, case packs and emailed notices are refused for this firm (`sulhe_frontend/server/src/app.ts`), because the templates are Indian loan notices that name BharatNyay. Hearing times are checked against India's clock (1.5 hours ahead of Dubai).
+- PDFs, case packs and emailed notices are refused for this firm (`sulhe_website/server/src/app.ts`), because the templates are Indian loan notices that name BharatNyay. Hearing times are checked against India's clock (1.5 hours ahead of Dubai).
 
 ### Update it
 
-- Website: `SITE_BASE=/sulh npm run build` in `sulhe_frontend/client`, then `rsync -a dist/ bharat:/opt/sulh/web/client/dist/`. No restart.
-- Its server: rsync `sulhe_frontend/server/src/`, then `systemctl restart sulh-web`.
-- Workspace: in a clean copy of `sulhe`, `npm ci --ignore-scripts`, `NEXT_PUBLIC_SITE=sulh NEXT_PUBLIC_BASE_PATH=/sulh npm run build`, `npm prune --omit=dev`, rsync to `/opt/sulh/portal/`, `chown -R sulhweb:sulhweb /opt/sulh/portal/.next`, move `.next/server/route-cache` aside, `systemctl restart sulh-portal`. Without the two settings the same code builds BharatNyay's portal.
+- Website: `SITE_BASE=/sulh npm run build` in `sulhe_website/client`, then `rsync -a dist/ bharat:/opt/sulh/web/client/dist/`. No restart.
+- Its server: rsync `sulhe_website/server/src/`, then `systemctl restart sulh-web`.
+- Workspace: in a clean copy of `backend`, `npm ci --ignore-scripts`, `NEXT_PUBLIC_SITE=sulh NEXT_PUBLIC_BASE_PATH=/sulh npm run build`, `npm prune --omit=dev`, rsync to `/opt/sulh/portal/`, `chown -R sulhweb:sulhweb /opt/sulh/portal/.next`, move `.next/server/route-cache` aside, `systemctl restart sulh-portal`. Without the two settings the same code builds BharatNyay's portal.
 
 ### Move to sulh.com
 

@@ -1,6 +1,6 @@
 # Sulhe backend
 
-One database and one API for several front ends. `platform` = a front end or brand (BharatNyay). `tenant` = a lender on it. Server set-up and the data move are in `../deploy/GO_LIVE.md`.
+One database and one API for several front ends. `platform` = a front end or brand (BharatNyay). `tenant` = a lender on it. Server set-up and the data move are in `../accessories/deploy/GO_LIVE.md`.
 
 ```
 src/server/
@@ -33,7 +33,7 @@ npm run build && npm start        # and in another window: npm run sulhe:worker
 ## Add another front end
 
 1. `npm run sulhe:platform -- --code newbrand --name "New Brand" --url https://... --prefix NB`
-2. Its own server passes `/api/v1/*` to Sulhe and adds `x-sulhe-platform`, `x-sulhe-key`, `x-forwarded-for` and `x-forwarded-proto`. `bharatnyay_frontend/server/src/app.ts` is the example. The key must never reach the browser.
+2. Its own server passes `/api/v1/*` to Sulhe and adds `x-sulhe-platform`, `x-sulhe-key`, `x-forwarded-for` and `x-forwarded-proto`. `bharatnyay_website/server/src/app.ts` is the example. The key must never reach the browser.
 3. Requests that change something need the header `x-bn: 1`.
 
 ## The demo screens
