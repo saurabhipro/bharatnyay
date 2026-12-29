@@ -67,13 +67,27 @@ A second firm beside BharatNyay: its own website, workspace, cookie (`sulh_sessi
 
 - Website: `SITE_BASE=/sulh npm run build` in `sulhe_website/client`, then `rsync -a dist/ bharat:/opt/sulh/web/client/dist/`. No restart.
 - Its server: rsync `sulhe_website/server/src/`, then `systemctl restart sulh-web`.
-- Workspace: in a clean copy of `backend`, `npm ci --ignore-scripts`, `NEXT_PUBLIC_SITE=sulh NEXT_PUBLIC_BASE_PATH=/sulh npm run build`, `npm prune --omit=dev`, rsync to `/opt/sulh/portal/`, `chown -R sulhweb:sulhweb /opt/sulh/portal/.next`, move `.next/server/route-cache` aside, `systemctl restart sulh-portal`. Without the two settings the same code builds BharatNyay's portal.
+- Workspace: in a clean copy of `backend`, `npm ci --ignore-scripts`, `NEXT_PUBLIC_SITE=sulh NEXT_PUBLIC_BASE_PATH=/sulh NEXT_PUBLIC_DEMO_ACCOUNTS=1 npm run build`, `npm prune --omit=dev`, rsync to `/opt/sulh/portal/`, `chown -R sulhweb:sulhweb /opt/sulh/portal/.next`, move `.next/server/route-cache` aside, `systemctl restart sulh-portal`. Without the two settings the same code builds BharatNyay's portal.
 
-### Move to sulh.com
+### Its own domain (sulh-me.com, live since 29 December 2026)
 
-1. Point the A record of `sulh.com` and `www.sulh.com` to 202.66.172.237.
-2. New nginx site for `sulh.com` with `location / { include snippets/sulh-proxy.conf; }`, then `certbot --nginx -d sulh.com -d www.sulh.com`.
-3. Rebuild website and workspace without `SITE_BASE` and `NEXT_PUBLIC_BASE_PATH`; empty both in the env files; restart both services.
-4. In the database `sulhe`: `update platforms set url = 'https://sulh.com' where code = 'sulh';` (password links use it).
-5. Replace the lines in `sulh-path.conf` with redirects from `/sulh` to `https://sulh.com`.
-6. Set `SEARCH_ENGINES=1` when the wording is approved.
+A second copy, built for the root of a domain, already runs beside the one for `/sulh`: services `sulh-domain-web` (port 4201) and `sulh-domain-portal` (port 3201), files in `/opt/sulh-domain`, settings in `/etc/sulhe/sulh-domain-*.env`. Both copies use the same API and database.
+
+1. The domain is sulh-me.com (BigRock). At its DNS provider: A record for `@` and for `www`, both to 202.66.172.237. Remove other A, AAAA and forwarding records for these two names. Leave MX and TXT.
+2. `sulhe-domain example.com --check` says whether the records are right. It changes nothing.
+3. `sulhe-domain example.com` makes the nginx site and the certificate, sets the address used in password links, and sends `/sulh` to the new domain. `sulhe-domain --undo` goes back.
+4. Set `SEARCH_ENGINES=1` in `sulh-domain-web.env` when the wording is approved.
+
+To update this copy, do the steps above without `SITE_BASE` and with `NEXT_PUBLIC_BASE_PATH=` empty, into `/opt/sulh-domain`, and restart its two services.
+
+### Demo data
+
+- `sulhe demo` fills Sulhe with invented cases and three public accounts (`admin@`, `manager@`, `arbitrator@sulhe.example`). `sulhe-demo.timer` repeats it every night at 03:30. It never touches BharatNyay and stops if it finds a case or client that it did not make.
+- Builds need `NEXT_PUBLIC_DEMO_ACCOUNTS=1` for the demo sign-in buttons. `DEMO=1` in both web env files stops these accounts from adding people, changing lists or loading files.
+- Before the first real case: `systemctl disable --now sulhe-demo.timer`, `sulhe demo --remove`, `DEMO=0` in both web env files, build both portals without `NEXT_PUBLIC_DEMO_ACCOUNTS`, restart.
+- BharatNyay is one of the demo tenants inside Sulhe, with invented cases. Never link its real cases here while the demo accounts are public.
+- Copies from before: `/root/backups/before-sulhe-demo-20261229`, `/root/backups/before-sulhe-tenant-20261229`.
+
+### Workflow (since 29 December 2026)
+
+Both portals read one file, `backend/public/vendor/bpmn/Arbitration-Workflow.bpmn`: it gives the diagram and the stage table (29 stages, 71 days). To change the process, replace that file and build both portals. The registry still stores eight stages per case; `backend/src/lib/live-flow.ts` says where each one stands on the diagram, so check that list when step ids in the file change. Copy from before: `/root/backups/before-workflow-20261229` (both portals; database dump of 12:21 in `/var/lib/sulhe/backups`).

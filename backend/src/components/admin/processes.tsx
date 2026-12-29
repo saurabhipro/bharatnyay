@@ -11,6 +11,7 @@ import { useRegistry } from "@/components/admin/store";
 import { nextShort, SERVICE_MODES, splitStep, stepShort, stepWindows, type ProcessProfile, type ProcessStep, type ServiceMode } from "@/data/processes";
 import { categoryName, PHASE_RULES, stepPhase } from "@/lib/bpmn";
 import type { Locale } from "@/lib/paths";
+import { LIVE } from "@/lib/site";
 import { downloadWorkbook } from "@/lib/xlsx";
 
 function totalDays(steps: ProcessStep[]) {
@@ -181,7 +182,7 @@ export function ProcessMaster() {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 } | null>(null);
   const [edit, setEdit] = useState<{ step: ProcessStep; index: number; fresh?: boolean } | null>(null);
   const current = processes.find((item) => item.id === runningId) ?? processes[0];
-  const locked = registry.viewer?.role === "tenant_admin";
+  const locked = LIVE || registry.viewer?.role === "tenant_admin"; // on real data the stages come from the diagram
 
   const write = (next: ProcessProfile[]) => registry.saveProcesses(next);
 
@@ -238,7 +239,9 @@ export function ProcessMaster() {
         <div>
           <h1>{t("Workflow", "مسار العمل")}</h1>
           <p>
-            {locked
+            {LIVE
+              ? t("Every case follows these stages. They are read from the diagram below.", "تتبع كل قضية هذه المراحل، وهي مأخوذة من المخطط أدناه.")
+              : locked
               ? t("This workflow was attached to your tenant by the platform. You can change settings and users, not these stages.", "هذا المسار ربطته المنصة بجهتك. يمكنك تغيير الإعدادات والمستخدمين، لا هذه المراحل.")
               : t("Choose the bank, then read the stages here. Edit opens the stage, including the note.", "اختر البنك، ثم اقرأ المراحل هنا. التعديل يفتح المرحلة مع الملاحظة.")}
           </p>

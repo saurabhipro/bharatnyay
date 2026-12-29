@@ -1,3 +1,4 @@
+import { BRAND_LATIN } from "@/lib/brand";
 export type SmtpConfig = {
   host: string;
   port: number;
@@ -21,7 +22,7 @@ export type ImapConfig = {
 export type MailConfig = { smtp: SmtpConfig; imap: ImapConfig };
 
 export const DEFAULT_MAIL: MailConfig = {
-  smtp: { host: "", port: 587, security: "starttls", user: "", pass: "", fromName: "BharatNyay Registry", fromEmail: "", replyTo: "" },
+  smtp: { host: "", port: 587, security: "starttls", user: "", pass: "", fromName: `${BRAND_LATIN} Registry`, fromEmail: "", replyTo: "" },
   imap: { enabled: false, host: "", port: 993, secure: true, user: "", pass: "" },
 };
 

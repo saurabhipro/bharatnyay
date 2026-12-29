@@ -2,7 +2,8 @@
 
 import { Home } from "@/components/Home";
 import { BRAND_AR, BRAND_LATIN } from "@/lib/brand";
-import { at, SULHE } from "@/lib/site";
+import { at, DEMO, SULHE } from "@/lib/site";
+import { DEMO_LOGINS, DEMO_PASSWORD } from "@/lib/demo-live";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -113,8 +114,12 @@ export function AuthScreen({ locale }: { locale: Locale }) {
 
   const notReady = () => setError(tx(locale, "Google and Microsoft sign-in are not set up yet. Use your email and password.", "تسجيل الدخول عبر Google وMicrosoft غير مفعّل بعد. استخدم بريدك وكلمة السر."));
 
-  const signIn = async (event: FormEvent) => {
+  const signIn = (event: FormEvent) => {
     event.preventDefault();
+    return enter(email, password);
+  };
+
+  const enter = async (email: string, password: string) => {
     setError("");
     setNotice("");
     const address = email.trim().toLowerCase();
@@ -309,6 +314,21 @@ export function AuthScreen({ locale }: { locale: Locale }) {
                   {tx(locale, "Request an account", "اطلب حساباً")}
                 </button>
               </p>
+              {DEMO ? (
+                <section className="mt-6 rounded-2xl border border-line bg-white p-4 text-sm" aria-labelledby="demo-title">
+                  <h3 id="demo-title" className="font-semibold text-heading">{tx(locale, "Try the demo", "جرّب العرض")}</h3>
+                  <p className="mt-1 text-muted">{tx(locale, "Choose a role to sign in. All people, companies and cases are made up.", "اختر دوراً للدخول. كل الأشخاص والشركات والقضايا من نسج الخيال.")}</p>
+                  <div className="mt-3 grid gap-2">
+                    {DEMO_LOGINS.map((one) => (
+                      <button key={one.email} type="button" disabled={busy} onClick={() => { setEmail(one.email); setPassword(DEMO_PASSWORD); void enter(one.email, DEMO_PASSWORD); }} className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2.5 text-start transition hover:border-palm hover:bg-palm/5 disabled:opacity-60">
+                        <span className="min-w-0"><span className="block font-semibold text-ink">{ROLE_LABEL[one.role][locale]}</span><span className="block text-xs text-muted" dir="ltr">{one.email}</span></span>
+                        <span className="shrink-0 font-semibold text-palm">{tx(locale, "Open", "دخول")}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-xs text-muted">{tx(locale, "Password for all three:", "كلمة السر للثلاثة:")} <b className="text-ink" dir="ltr">{DEMO_PASSWORD}</b></p>
+                </section>
+              ) : null}
               {SHOW_DEMO ? <details className="group mt-6 rounded-2xl border border-dashed border-line bg-white/50 px-4 py-3 text-sm">
                 <summary className="cursor-pointer list-none font-medium text-heading">
                   {tx(locale, "Demo accounts", "حسابات تجريبية")} <span className="text-muted">· {tx(locale, "any password works", "أي كلمة سر تعمل")}</span>

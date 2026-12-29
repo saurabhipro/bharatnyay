@@ -1,6 +1,6 @@
 "use client";
 
-import { at } from "@/lib/site";
+import { SULHE, WORDS, at } from "@/lib/site";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CircleCheck, Download, ExternalLink, FileSpreadsheet, FileText, FileUp, Mail, Truck, UploadCloud, X } from "lucide-react";
@@ -392,7 +392,7 @@ export function ImportDialog() {
                   <th>{t("State", "الولاية")}</th>
                   <th>{t("Product", "المنتج")}</th>
                   <th>{t("Balance", "الرصيد")}</th>
-                  <th>{t("Lender", "الممول")}</th>
+                  <th>{t(...WORDS.client)}</th>
                 </tr>
               </thead>
               <tbody>
@@ -450,7 +450,7 @@ export async function brandedPdf(source: PdfSource, file: CaseFile, request: Doc
   const theme = THEME_META[prefs.theme] ?? THEME_META.navy;
   const wordmark = await renderWordmark(prefs.orgName);
   const locale = typeof window !== "undefined" && window.location.pathname.startsWith(at("/ar")) ? "ar" : "en";
-  const appointUrl = typeof window !== "undefined" ? `${window.location.origin}/${locale}/appoint/${file.id}` : "";
+  const appointUrl = !SULHE && typeof window !== "undefined" ? `${window.location.origin}/${locale}/appoint/${file.id}` : "";
   const issued =
     request.kind === "interim"
       ? file.interim.find((line) => line.title === request.title && line.body)?.body || [...file.interim].reverse().find((line) => line.body)?.body

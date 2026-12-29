@@ -1,3 +1,4 @@
+import { SULHE } from "@/lib/site";
 import type { NavKey } from "@/lib/session";
 
 export type RoleCode = "admin" | "case_manager" | "arbitrator" | "finance" | "lender" | "customer";
@@ -59,7 +60,7 @@ export const ROLES: { code: DeskRole; name: string; summary: string; can: Capabi
   },
   {
     code: "lender",
-    name: "Lender user",
+    name: SULHE ? "Client user" : "Lender user",
     summary: "Claimant institution that sees only its own portfolio.",
     can: ["Import batches", "Own cases only"],
   },
@@ -138,7 +139,7 @@ export const MASTER_META: Record<MasterKey, { label: string; group: string; pare
   emirates: { label: "Emirates", group: "Geography", parent: "regions", parentLabel: "Region", codeLabel: "ISO code" },
   locations: { label: "Locations", group: "Geography", parent: "emirates", parentLabel: "Emirate", codeLabel: "Code" },
   branches: { label: "Branches", group: "Geography", parent: "emirates", parentLabel: "Emirate", codeLabel: "Code" },
-  lenders: { label: "Lenders", group: "Commercial", codeLabel: "Licence no." },
+  lenders: { label: SULHE ? "Clients" : "Lenders", group: "Commercial", codeLabel: "Licence no." },
   products: { label: "Products", group: "Commercial", parent: "productClasses", parentLabel: "Class", codeLabel: "Code" },
   productClasses: { label: "Product classes", group: "Commercial", codeLabel: "Code" },
   writeoffs: { label: "Write-offs", group: "Commercial", codeLabel: "Code" },
@@ -299,19 +300,19 @@ export const SEED_TEMPLATES: Template[] = [
     kind: "notice",
     channels: ["Email", "Registered post"],
     active: true,
-    subject: "{stage} | Facility {loan_number}",
+    subject: SULHE ? "{stage} | {case_number}" : "{stage} | Facility {loan_number}",
     body: `Dear {customer_name},
 
-This is {stage} in case {case_number} concerning facility {loan_number} with {lender}.
+This is {stage} in case {case_number} concerning ${SULHE ? "your contract (reference {loan_number})" : "facility {loan_number}"} with {lender}.
 
-The outstanding balance on the facility is {current_pos}. The claim lodged is {claim_amount}.
+The outstanding balance ${SULHE ? "under the contract" : "on the facility"} is {current_pos}. The claim lodged is {claim_amount}.
 
 The agreement between you and {lender} refers disputes to arbitration seated in {seat} under Federal Law No. 6 of 2018 on Arbitration. You may reply, settle, or propose mediation within the period stated by the registry.
 
 Your case manager is {case_manager}.
 
 Regards,
-Ṣulḥ Registry`,
+${SULHE ? "Sulhe" : "Ṣulḥ"} Registry`,
   },
   {
     id: "tpl-hearing",
@@ -327,7 +328,7 @@ Regards,
 Please join on time with any documents you rely on. If you cannot attend, write to the registry before the hearing with your reasons.
 
 Regards,
-Ṣulḥ Registry`,
+${SULHE ? "Sulhe" : "Ṣulḥ"} Registry`,
   },
   {
     id: "tpl-interim",
@@ -354,7 +355,7 @@ Seat of arbitration: {seat}.`,
 
 Claimant: {lender}
 Respondent: {customer_name}
-Facility: {loan_number}
+${SULHE ? "Reference" : "Facility"}: {loan_number}
 
 Having heard the parties, the tribunal of {arbitrator} awards the claimant the sum of {claim_amount}, against an outstanding balance of {current_pos}, together with the costs of the arbitration.
 
@@ -369,7 +370,7 @@ Dated {today}.`,
     channels: ["Email"],
     active: true,
     subject: "Invoice | Case {case_number}",
-    body: `Charges raised by the Ṣulḥ registry on case {case_number} for {lender}.
+    body: `Charges raised by the ${SULHE ? "Sulhe" : "Ṣulḥ"} registry on case {case_number} for {lender}.
 
 Payment is due within 30 days of the invoice date.`,
   },

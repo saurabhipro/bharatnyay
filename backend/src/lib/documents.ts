@@ -1,3 +1,4 @@
+import { SULHE } from "@/lib/site";
 import { PLATFORM_BRAND } from "@/lib/brand";
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 import { type CaseFile, type Charge, type MilestoneCode, type StageConfig } from "@/data/registry";
@@ -249,7 +250,7 @@ export async function buildDocument({
       size: 96,
       font: bold,
       color: band,
-      opacity: 0.035,
+      opacity: SULHE ? 0.09 : 0.035,
       rotate: degrees(35),
     });
   };
@@ -300,7 +301,7 @@ export async function buildDocument({
   const meta: [string, string][] = [
     ["Reference", reference],
     ["Case", file.caseNumber],
-    ["Facility", file.loanNumber],
+    [SULHE ? "Client ref." : "Facility", file.loanNumber],
     ["Seat", file.seat],
     ["Claimant", file.lender],
     ["Respondent", file.customer],

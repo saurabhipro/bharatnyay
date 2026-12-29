@@ -1,5 +1,6 @@
 "use client";
 
+import { SULHE, WORDS } from "@/lib/site";
 import { useMemo, useRef, useState } from "react";
 import { Shell } from "@/components/admin/Shell";
 import { Briefcase, Building2, Check, FileText, Gavel, Landmark, Pencil, Plus, RotateCcw, Save, ShieldCheck, Trash2, UserPlus, UserRound, type LucideIcon } from "lucide-react";
@@ -219,7 +220,7 @@ function UserDialog({ user, onClose }: { user: User; onClose: () => void }) {
 
       {draft.role === "lender" ? (
         <label className="st-field">
-          <span>{t("Lender", "الممول")}</span>
+          <span>{t(...WORDS.client)}</span>
           <select value={draft.lender} onChange={(event) => set("lender", event.target.value)}>
             <option value="">{t("Choose…", "اختر…")}</option>
             {lenders.map((name) => (
@@ -285,7 +286,7 @@ export function UsersScreen({ locale, embedded }: { locale: Locale; embedded?: b
             <p>
               {registry.tenant
                 ? t(`People who work for ${registry.tenant.name}. A tenant admin adds case managers, arbitrators, and the rest of this bank.`, `العاملون لدى ${registry.tenant.name}. يضيف مسؤول الجهة مديري القضايا والمحكمين وبقية هذا البنك.`)
-                : t("Create staff, panel, lender, and customer accounts. Active case managers and arbitrators are assigned automatically by the workflow.", "أنشئ حسابات الموظفين والهيئة والممولين والعملاء. يُعيَّن مديرو القضايا والمحكمون النشطون تلقائياً حسب مسار العمل.")}
+                : t(SULHE ? "Staff, arbitrators and clients who can sign in. Active case managers and arbitrators are assigned automatically by the workflow." : "Create staff, panel, lender, and customer accounts. Active case managers and arbitrators are assigned automatically by the workflow.", "أنشئ حسابات الموظفين والهيئة والممولين والعملاء. يُعيَّن مديرو القضايا والمحكمون النشطون تلقائياً حسب مسار العمل.")}
             </p>
           </div>
           <div className="dk-tools">

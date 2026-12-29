@@ -1,0 +1,7 @@
+[Unit]
+Description=Put Sulhe's demo data back to the start
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sulhe demo

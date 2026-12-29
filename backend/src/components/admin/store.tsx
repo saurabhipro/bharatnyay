@@ -1,6 +1,6 @@
 "use client";
 
-import { at, SITE_ID, SULHE } from "@/lib/site";
+import { at, DEMO, SITE_ID, SULHE } from "@/lib/site";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   advanceCase,
@@ -51,6 +51,7 @@ import { canAdvance, canSeeCase, MENU_KEYS, parseSession, ROLE_ACCESS, SESSION_K
 import { applySiteTheme, DEFAULT_FONTS, SITE_FONT_KEY, SITE_THEME_EVENT, SITE_THEME_KEY, type FontChoice, type ThemeKey } from "@/lib/themes";
 import type { PodUpdate } from "@/lib/docno";
 import { formatWhen, nextFreeSlots, parseWhen } from "@/lib/slots";
+import { FLOW_ID, flowSheet, loadFlow } from "@/lib/live-flow";
 import { act, fetchCase, fetchLive, paperUrl, isoDay, LIVE, liveMasters, liveTenants, liveUsers, slotOf, tenantIdOf, toCaseFile, type ActReply } from "@/lib/live-desk";
 
 export type DocRequest = { caseId: string; kind: TemplateKind; code?: MilestoneCode; title: string };
@@ -340,15 +341,20 @@ async function loadLive(paid: Set<string>): Promise<Saved> {
     /* keep the defaults */
   }
   // mail and chat are not connected yet: they show marked demo items, held in memory only
-  const empty: Saved = { ...base, prefs, cases: [], users: [], tenants: [], mail: SULHE ? [] : demoMail(), chats: SULHE ? [] : demoChats(), transcripts: [], activities: [] };
-  const s = await fetchLive();
+  const empty: Saved = { ...base, prefs, cases: [], users: [], tenants: [], mail: SULHE && !DEMO ? [] : demoMail(), chats: SULHE && !DEMO ? [] : demoChats(), transcripts: [], activities: [] };
+  const [s, flow] = await Promise.all([fetchLive(), loadFlow()]);
   if (!s) return empty;
   paid.clear();
   for (const invoice of s.invoices ?? []) if (invoice.paid) paid.add(invoice.id);
+  // the 29 stages come from the diagram; without the file the registry's own eight are shown
+  const sheet = flowSheet(flow);
+  prefs = { ...prefs, processId: sheet ? FLOW_ID : "odr" };
   const lenders = Array.from(new Set([...s.lists.lenders, ...s.cases.map((c) => c.lender)])).filter(Boolean).sort();
   if (prefs.tenantId && !lenders.some((name) => tenantIdOf(name) === prefs.tenantId)) prefs = { ...prefs, tenantId: "" };
   return {
     ...empty,
+    prefs,
+    processes: sheet ? [sheet] : empty.processes.filter((item) => item.id === "odr"),
     cases: s.cases.map((c) => toCaseFile(c, tenantIdOf(c.lender), paid)),
     users: liveUsers(s),
     tenants: liveTenants(lenders, (name) => settingsFrom(prefs, name, prefs.processId, null)),
@@ -425,13 +431,13 @@ export function RegistryProvider({ children }: { children: ReactNode }) {
   }, [data, clientReady]);
 
   useEffect(() => {
-    // on real data the stages are Sulhe's eight milestones, so the sample workflow diagram is not loaded
+    // real data has its own way to the diagram (lib/live-flow.ts)
     if (!clientReady || LIVE) return;
     const xml = data.bpmn?.xml ?? "";
     const sample = !xml || /CINA case manager|CINA institutional|name="CINA arbitration/i.test(xml) || data.bpmn?.fileName === "CINA-Arbitration-Workflow.bpmn";
     if (!sample) return;
     let cancel = false;
-    void fetch(at("/bpmn/Arbitration-Workflow.bpmn"))
+    void fetch(at("/vendor/bpmn/Arbitration-Workflow.bpmn"))
       .then((response) => (response.ok ? response.text() : Promise.reject(new Error("missing"))))
       .then((text) => {
         if (cancel) return;
@@ -1596,7 +1602,7 @@ export function RegistryProvider({ children }: { children: ReactNode }) {
       if (reply.tell) notify(reply.tell);
     };
     const run = (name: string, body: Record<string, unknown>) => void act(name, body).then(merge);
-    const openHearing = (caseId: string) => data.cases.find((file) => file.id === caseId)?.hearings.find((line) => line.booked && line.outcome !== "Held");
+    const openHearing = (caseId: string) => data.cases.find((file) => file.id === caseId)?.hearings.find((line) => line.booked && line.outcome !== "Heard");
     const rule = (caseId: string, kind: "interim" | "award", body: string) => {
       if (kind === "award") return run("sign", { id: caseId, note: body });
       const line = openHearing(caseId);
@@ -1606,6 +1612,7 @@ export function RegistryProvider({ children }: { children: ReactNode }) {
     const wired: Partial<RegistryApi> = {
       refreshCase: refreshLive,
       openDoc(request) {
+        if (DEMO) return setDoc(request); // a sample, marked as one, made in the browser
         const url = paperUrl(request.caseId, request.kind, request.code);
         if (!url) return notify("This document is not connected to the live registry yet.");
         window.open(url, "_blank", "noopener");

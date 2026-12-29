@@ -1,6 +1,7 @@
 "use client";
 
-import { at } from "@/lib/site";
+import { daysHere, useLiveFlow } from "@/lib/live-flow";
+import { LIVE, at } from "@/lib/site";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Crosshair, FastForward, Maximize2, Minimize2, Minus, Plus, Upload, Workflow, X } from "lucide-react";
 import { Modal } from "@/components/admin/kit";
@@ -247,7 +248,7 @@ export function BpmnViewer({ xml, currentId, visited, focusId }: { xml: string; 
     const viewer = viewerRef.current;
     if (!viewer) return;
     const canvas = viewer.get("canvas");
-    canvas.zoom(Math.min(2.5, Math.max(0.6, canvas.zoom() * factor)));
+    canvas.zoom(Math.min(2.5, Math.max(0.2, canvas.zoom() * factor)));
   }
 
   function center() {
@@ -269,7 +270,10 @@ export function BpmnViewer({ xml, currentId, visited, focusId }: { xml: string; 
         <button type="button" className="dk-btn" aria-label="Zoom in" onClick={() => zoomBy(1.2)}>
           <Plus size={14} />
         </button>
-        <button type="button" className="dk-btn" aria-label="Show current step" onClick={center}>
+        <button type="button" className="dk-btn" aria-label="Show the whole diagram" title="Show the whole diagram" onClick={() => viewerRef.current?.get("canvas").zoom("fit-viewport", "auto")}>
+          <Maximize2 size={14} />
+        </button>
+        <button type="button" className="dk-btn" aria-label="Show current step" title="Show current step" onClick={center}>
           <Crosshair size={14} />
         </button>
       </div>
@@ -318,7 +322,8 @@ export function WorkflowDiagram() {
   const registry = useRegistry();
   const t = useT();
   const [error, setError] = useState("");
-  const file = registry.bpmn;
+  const live = useLiveFlow();
+  const file = registry.bpmn ?? live;
   const diagram = useMemo(() => {
     if (!file?.xml) return null;
     try {
@@ -328,11 +333,11 @@ export function WorkflowDiagram() {
     }
   }, [file]);
   const roles = diagram ? roleReport(diagram) : [];
-  const locked = registry.viewer?.role === "tenant_admin";
+  const locked = LIVE || registry.viewer?.role === "tenant_admin"; // on real data the diagram comes with the app
 
   async function loadSample() {
     setError("");
-    const response = await fetch(at("/bpmn/Arbitration-Workflow.bpmn"));
+    const response = await fetch(at("/vendor/bpmn/Arbitration-Workflow.bpmn"));
     if (!response.ok) {
       setError(t("The sample diagram is missing.", "الرسم النموذجي غير موجود."));
       return;
@@ -352,7 +357,7 @@ export function WorkflowDiagram() {
       <div className="dk-panel-head">
         <span>
           {t("BPMN diagram", "مخطط BPMN")}
-          <small>{t("One diagram runs every bank. Import replaces it. Roles are matched to the sign-in roles already in the registry.", "مخطط واحد لكل البنوك. الاستيراد يستبدله. تُطابق الأدوار أدوار الدخول الموجودة.")}</small>
+          <small>{t(LIVE ? "The steps of every case, and who does each one." : "One diagram runs every bank. Import replaces it. Roles are matched to the sign-in roles already in the registry.", LIVE ? "خطوات كل قضية ومن يقوم بكل خطوة." : "مخطط واحد لكل البنوك. الاستيراد يستبدله. تُطابق الأدوار أدوار الدخول الموجودة.")}</small>
         </span>
         {locked ? null : (
         <span className="pm-tools">
@@ -384,10 +389,10 @@ export function WorkflowDiagram() {
           <ul className="bw-roles">
             {roles.map((role) => (
               <li key={role.name} data-status={role.status}>
-                <b>{role.role ? roleLabel(role.role) : role.name}</b>
+                <b>{LIVE ? laneTitle(role.name, role.role) : role.role ? roleLabel(role.role) : role.name}</b>
                 <span>
                   {role.status === "exists"
-                    ? t(`Sign-in role already exists: ${roleLabel(role.role)}`, `دور الدخول موجود: ${roleLabel(role.role)}`)
+                    ? LIVE ? t("A person does these steps.", "يقوم شخص بهذه الخطوات.") : t(`Sign-in role already exists: ${roleLabel(role.role)}`, `دور الدخول موجود: ${roleLabel(role.role)}`)
                     : role.status === "system"
                       ? t("Automated lane. No sign-in is created.", "مسار آلي. لا يُنشأ دخول.")
                       : t("No matching sign-in role. Kept on the diagram only.", "لا دور دخول مطابق. يبقى على المخطط فقط.")}
@@ -432,11 +437,14 @@ function daysOnStep(file: CaseFile, nodeName: string) {
 
 export function CaseWorkflow({ file, onClose }: { file: CaseFile; onClose: () => void }) {
   const registry = useRegistry();
+  const live = useLiveFlow();
+  // on real data the place on the diagram follows the registry stage of the case
+  const followed = !registry.bpmn && Boolean(live);
   const t = useT();
   const [full, setFull] = useState(false);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [act, setAct] = useState(false);
-  const stored = registry.bpmn;
+  const stored = registry.bpmn ?? live;
   const diagram = useMemo(() => {
     if (!stored?.xml) return null;
     try {
@@ -455,8 +463,8 @@ export function CaseWorkflow({ file, onClose }: { file: CaseFile; onClose: () =>
 
   if (!diagram) {
     return (
-      <Modal title={t("Workflow", "مسار العمل")} subtitle={t("Import a BPMN diagram under Masters → Workflow.", "استورد مخطط BPMN من الأدلة ← مسار العمل.")} onClose={onClose} bar>
-        <p className="bw-empty">{t("No diagram has been imported yet.", "لم يُستورد أي مخطط بعد.")}</p>
+      <Modal title={t("Workflow", "مسار العمل")} subtitle={LIVE ? "" : t("Import a BPMN diagram under Masters → Workflow.", "استورد مخطط BPMN من الأدلة ← مسار العمل.")} onClose={onClose} bar>
+        <p className="bw-empty">{LIVE ? t("Loading the diagram…", "جارٍ تحميل المخطط…") : t("No diagram has been imported yet.", "لم يُستورد أي مخطط بعد.")}</p>
       </Modal>
     );
   }
@@ -472,7 +480,7 @@ export function CaseWorkflow({ file, onClose }: { file: CaseFile; onClose: () =>
   const who = current ? roleText(current.role, t) : t("Workflow", "مسار العمل");
   const personRaw = current ? pendingPerson(file, current.role, registry.users) : "";
   const person = personRaw === "System" ? t("System", "النظام") : personRaw || t("Unassigned", "غير معيّن");
-  const days = current ? daysOnStep(file, current.name) : 0;
+  const days = followed ? daysHere(file) : current ? daysOnStep(file, current.name) : 0;
   const age = current?.waitDays
     ? t(`${Math.min(days, current.waitDays)} / ${current.waitDays} days`, `${Math.min(days, current.waitDays)} / ${current.waitDays} يوماً`)
     : days <= 0
@@ -506,12 +514,20 @@ export function CaseWorkflow({ file, onClose }: { file: CaseFile; onClose: () =>
         <>
           <span className="bw-progress">{covered} / {diagram.nodes.length}</span>
           <span style={{ flex: 1 }} />
+          {followed ? (
+            file.milestone !== "award" && registry.mayAdvance(file) && registry.can("advance") ? (
+              <button type="button" className="dk-btn solid" onClick={() => registry.advanceOne(file.id)}>{t("Next stage", "المرحلة التالية")}</button>
+            ) : null
+          ) : (
+          <>
           <button type="button" className="dk-btn" onClick={() => registry.coverFlow(file.id)} disabled={!registry.can("demo")}>
             <FastForward size={14} /> {t("Cover all steps", "تغطية كل الخطوات")}
           </button>
           <button type="button" className="dk-btn solid" onClick={() => setAct(true)} disabled={atEnd || !current || !registry.can("demo")}>
             {current ? stepButton(stepKind(current, outs.length), t) : t("Next", "التالي")}
           </button>
+          </>
+          )}
         </>
       }
     >
@@ -543,8 +559,9 @@ export function CaseWorkflow({ file, onClose }: { file: CaseFile; onClose: () =>
       <div className="bw-case">
         <aside>
           <p className="bw-now">{t("Steps", "الخطوات")}</p>
-          {current?.kind === "timer" ? <p className="bw-wait">{t("The wait is not applied in this demo. Force next moves straight on.", "لا يُطبَّق الانتظار في هذا العرض. التقدم فوراً يتجاوزه.")}</p> : null}
-          {outs.length > 1 ? (
+          {current?.kind === "timer" && !followed ? <p className="bw-wait">{t("The wait is not applied in this demo. Force next moves straight on.", "لا يُطبَّق الانتظار في هذا العرض. التقدم فوراً يتجاوزه.")}</p> : null}
+          {followed ? <p className="bw-wait">{t("The place on the diagram follows the stage of the case. The steps in between are not recorded one by one.", "الموضع على المخطط يتبع مرحلة القضية. الخطوات بينها لا تُسجَّل واحدة واحدة.")}</p> : null}
+          {outs.length > 1 && !followed ? (
             <div className="bw-branches">
               <span>{t("Choose a branch", "اختر فرعاً")}</span>
               {[...outs].sort((a, b) => (choiceWord(a.name).word === "yes" ? 0 : choiceWord(a.name).word === "no" ? 1 : 2) - (choiceWord(b.name).word === "yes" ? 0 : choiceWord(b.name).word === "no" ? 1 : 2)).map((edge) => {
@@ -570,7 +587,7 @@ export function CaseWorkflow({ file, onClose }: { file: CaseFile; onClose: () =>
                   <button type="button" className="bw-step" onClick={() => setFocusId(node.id)}>
                     <span className="bw-cardhead">
                       <span className="bw-no">{index + 1}</span>
-                      <span className="bw-flag">{state === "on" ? t("Now", "الآن") : state === "done" ? t("Done", "تم") : t("Ahead", "لاحق")}</span>
+                      <span className="bw-flag">{state === "on" ? t("Now", "الآن") : state === "done" ? (followed ? t("Passed", "تم تجاوزها") : t("Done", "تم")) : followed && index < stepAt ? t("If needed", "عند الحاجة") : t("Ahead", "لاحق")}</span>
                     </span>
                     <b>{plainName(node.name)}</b>
                     <span className="bw-meta">

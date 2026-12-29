@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Building2, Plus, Settings, Users, Workflow } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Building2, Landmark, Plus, Settings, Users, Workflow } from "lucide-react";
 import { ProcessMaster } from "@/components/admin/processes";
 import { BrandingCard, SettingsBoard } from "@/components/admin/preferences";
 import { UsersScreen } from "@/components/admin/settings";
@@ -10,8 +11,9 @@ import { Modal } from "@/components/admin/kit";
 import { useRegistry } from "@/components/admin/store";
 import type { CurrencyCode } from "@/lib/currency";
 import { DEFAULT_FONTS, type FontChoice, type ThemeKey } from "@/lib/themes";
-import type { Locale } from "@/lib/paths";
+import { localePath, type Locale } from "@/lib/paths";
 import type { DatasetKey } from "@/data/registry";
+import { LIVE } from "@/lib/site";
 
 function tx(locale: Locale, en: string, ar: string) {
   return locale === "ar" ? ar : en;
@@ -286,6 +288,63 @@ function TenantDialog({
   );
 }
 
+/** On real data: the platform first, then every tenant under it with its cases. A click opens the cases of that tenant. */
+function LiveTenants({ locale }: { locale: Locale }) {
+  const registry = useRegistry();
+  const router = useRouter();
+  const { platform, tenants, allCases } = registry;
+  const go = (id: string) => {
+    if (id) registry.openTenant(id);
+    else registry.closeTenant();
+    router.push(localePath(locale, "/workspace/matters"));
+  };
+  const rows = [
+    { id: "", name: platform.name, note: tx(locale, "Platform", "المنصة"), files: allCases },
+    ...tenants.map((item) => ({ id: item.id, name: item.name, note: tx(locale, `Tenant of ${platform.name}`, `جهة على ${platform.nameAr}`), files: allCases.filter((file) => file.tenantId === item.id) })),
+  ];
+  return (
+    <div className="dk-panel dk-table-wrap">
+      <table className="dk-table">
+        <thead>
+          <tr>
+            <th>{tx(locale, "Name", "الاسم")}</th>
+            <th>{tx(locale, "Cases", "القضايا")}</th>
+            <th>{tx(locale, "Open", "المفتوحة")}</th>
+            <th>{tx(locale, "Closed", "المغلقة")}</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((item) => {
+            const closed = item.files.filter((file) => file.locked).length;
+            return (
+              <tr key={item.id || "platform"} onClick={() => go(item.id)} style={{ cursor: "pointer" }}>
+                <td>
+                  <span className="st-user" style={item.id ? { paddingInlineStart: 28 } : undefined}>
+                    <i>{item.id ? <Building2 size={14} /> : <Landmark size={14} />}</i>
+                    <span>
+                      <b>{item.name}</b>
+                      <small>{item.note}</small>
+                    </span>
+                  </span>
+                </td>
+                <td>{item.files.length}</td>
+                <td>{item.files.length - closed}</td>
+                <td>{closed}</td>
+                <td>
+                  <button type="button" className="dk-btn" onClick={(event) => { event.stopPropagation(); go(item.id); }}>
+                    {item.id ? tx(locale, "Open cases", "فتح القضايا") : tx(locale, "All cases", "كل القضايا")}
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function TenantsScreen({ locale }: { locale: Locale }) {
   const registry = useRegistry();
   const [dialog, setDialog] = useState<{ id: string | null; returnTo: string } | null>(null);
@@ -301,18 +360,21 @@ export function TenantsScreen({ locale }: { locale: Locale }) {
             <p>
               {tx(
                 locale,
-                `${registry.platform.name} is the platform. These are its tenants. A tenant has its own logo, theme, users and workflow.`,
-                `${registry.platform.name} هي المنصة. هذه جهاتها. لكل جهة شعارها وألوانها ومستخدموها ومسار عملها.`,
+                `${registry.platform.name} is the platform. These are its tenants.${LIVE ? "" : " A tenant has its own logo, theme, users and workflow."}`,
+                `${LIVE ? registry.platform.nameAr : registry.platform.name} هي المنصة. هذه جهاتها.${LIVE ? "" : " لكل جهة شعارها وألوانها ومستخدموها ومسار عملها."}`,
               )}
             </p>
           </div>
+          {LIVE ? null : (
           <div className="dk-tools">
             <button type="button" className="dk-btn solid" onClick={() => open(null)}>
               <Plus size={14} /> {tx(locale, "Create tenant", "إنشاء جهة")}
             </button>
           </div>
+          )}
         </header>
 
+        {LIVE ? <LiveTenants locale={locale} /> : (
         <div className="dk-panel dk-table-wrap">
           <table className="dk-table">
             <thead>
@@ -364,6 +426,7 @@ export function TenantsScreen({ locale }: { locale: Locale }) {
             </tbody>
           </table>
         </div>
+        )}
       </div>
       {dialog ? <TenantDialog key={dialog.id ?? "new"} locale={locale} tenantId={dialog.id} returnTo={dialog.returnTo} onClose={() => setDialog(null)} /> : null}
     </Shell>

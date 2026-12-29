@@ -1,4 +1,5 @@
-import { at, SITE_ID, SULHE } from "@/lib/site";
+import { at, LIVE, SITE_ID, SULHE } from "@/lib/site";
+import { placeOnFlow } from "@/lib/live-flow";
 import { MILESTONES, milestoneName, type AwardDoc, type CaseFile, type Charge, type HearingLine, type InterimOrder, type MilestoneCode, type NoticeLine, type PodState } from "@/data/registry";
 import type { MasterKey, MasterRow, User } from "@/data/masters";
 import type { Tenant, TenantSettings } from "@/data/tenants";
@@ -8,7 +9,7 @@ import type { Tenant, TenantSettings } from "@/data/tenants";
  * only what the signed-in person may see, so nothing here filters; it only turns Sulhe's rows into the workspace's shapes.
  * Real data is never written to the browser's storage.
  */
-export const LIVE = process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_SULHE_DEMO !== "1";
+export { LIVE };
 
 type Row = Record<string, unknown>;
 type RealCase = {
@@ -56,6 +57,7 @@ export const ORDER_IDS = new Map<string, string[]>();
 
 /** The address of a real document, or null when Sulhe does not make that kind. */
 export function paperUrl(caseId: string, kind: string, code?: string): string | null {
+  // Sulhe has no approved documents yet; its demo makes marked samples in the browser instead (see openDoc)
   // the documents are Indian loan notices. Sulhe gets its own once a UAE lawyer has approved the wording
   if (SULHE) return null;
   const id = encodeURIComponent(caseId);
@@ -78,15 +80,16 @@ export function toCaseFile(c: RealCase, tenantId: string, paid: Set<string>): Ca
   });
   const hearings: HearingLine[] = c.hearings.map((x) => {
     const code = `hearing_${x.n}` as HearingLine["code"];
-    return { code, when: x.date ? `${shown(x.date)}, ${slotTime(Math.max(0, x.slot))}` : "", mode: x.link ? "Video" : x.date ? "Video" : "", outcome: x.held ? "Held" : "", pod: pod(postFor(c, code), false), booked: Boolean(x.date) && !x.held };
+    return { code, when: x.date ? `${shown(x.date)}, ${slotTime(Math.max(0, x.slot))}` : "", mode: x.link ? "Video" : x.date ? "Video" : "", outcome: x.held ? "Heard" : x.date ? "Listed" : "", pod: pod(postFor(c, code), false), booked: Boolean(x.date) && !x.held };
   });
   const interim: InterimOrder[] = c.orders.map((x) => ({ title: x.title, date: shown(x.date), pod: "na", body: x.note }));
   const awards: AwardDoc[] = c.awards.map((x) => ({ title: x.type, date: shown(x.date), pod: x.signed ? "done" : "pending", body: x.note }));
   const charges: Charge[] = c.charges.map((x) => ({ milestone: stage(x.stage), label: milestoneName.en[stage(x.stage)], amount: num(x.amount), status: !x.invoice ? "unbilled" : paid.has(x.invoice) ? "paid" : "invoiced" }));
   return {
+    ...placeOnFlow({ milestone: stage(c.milestone), locked: c.locked, awards }),
     id: c.id, caseNumber: c.caseNumber, batch: c.batch, loanNumber: c.loanNumber, customer: c.customer, location: c.location, emirate: c.state, region: c.region, branch: c.branch, product: c.product,
     financed: num(c.financed), pos: num(c.pos), claim: num(c.claim), milestone: stage(c.milestone), tenantId, caseManager: c.caseManager, arbitrator: c.arbitrator, lawFirm: c.lawFirm, lender: c.lender,
-    language: "English", email: c.email, phone: c.phone, address: c.address, tenure: "", agreement: "", seat: "", governing: "", pathway: "Arbitration", claimant: c.lender, deliveryDate: shown(c.deliver), locked: c.locked,
+    language: "English", email: c.email, phone: c.phone, address: c.address, tenure: "", agreement: "", seat: SULHE ? c.state : "", governing: "", pathway: "Arbitration", claimant: c.lender, deliveryDate: shown(c.deliver), locked: c.locked,
     notices, hearings, interim, awards, charges, activity: c.activity.map((x) => ({ when: shown(x.when), text: x.who ? `${x.text} · ${x.who}` : x.text })), updated: shown(c.entered),
   };
 }

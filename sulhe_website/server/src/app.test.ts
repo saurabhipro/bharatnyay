@@ -32,6 +32,11 @@ test('no Indian document can be made or sent', async () => {
   api = null; for (const p of ['pdf/1/notice_1', 'invoice/INV', 'pack/B/award', 'respond/0123456789abcdef', 'PDF/1/award', 'pdf//1/award', '%70df/1/award', 'x/%2e%2e/pdf/1/award']) assert.notEqual((await fetch(`${at}/sulh/api/v1/${p}`)).status, 200, p); for (const p of ['act/pack', 'respond']) assert.equal((await post(p, {})).status, 409);
   for (const p of ['act/move', 'act/%6dove']) assert.equal((await post(p, { ids: ['1'], mail: true })).status, 409); assert.equal(api, null); assert.equal((await post('act/move', { ids: ['1'] })).status, 200); assert.equal(api!.body, '{"ids":["1"]}');
 });
+test('the public demo accounts cannot add people, change lists, load files or write to anyone', async () => {
+  const d = await on(createApp({ sulhe: `http://127.0.0.1:${port(sulhe)}`, portal: 'http://127.0.0.1:9', platform: 'sulh', key: 'K', demo: true }).listen(0, '127.0.0.1')), go = (p: string) => fetch(`http://127.0.0.1:${port(d)}/api/v1/${p}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-bn': '1' }, body: '{}' });
+  api = null; for (const p of ['act/master', 'act/%6daster', 'ACT/master', 'act/link', 'invite', 'import/cases', 'award/1']) assert.equal((await go(p)).status, 403, p); assert.equal(api, null);
+  for (const p of ['auth/login', 'act/move', 'act/book', 'inquiries']) assert.equal((await go(p)).status, 200, p); d.close(); assert.equal((await post('act/master', {})).status, 200);
+});
 test('the workspace is passed through without cookies', async () => {
   for (const p of ['/en/signin', '/ar/signin/admin', '/en/workspace', '/ar/workspace/cases/12?_rsc=1', '/_next/static/a.js', '/vendor/bpmn/x.css']) { desk = null; const r = await fetch(`${at}/sulh${p}`, { headers: { cookie: 'sulh_session=x', rsc: '1' } }); assert.equal(r.status, 200, p); assert.equal(desk!.url, `/sulh${p}`); assert.equal(desk!.headers.cookie, undefined); assert.equal(desk!.headers.rsc, '1'); assert.equal(r.headers.get('x-powered-by'), null); assert.equal(r.headers.getSetCookie().length, 0); }
   desk = null; assert.equal((await fetch(`${at}/sulh/xx/signin`)).status, 404); assert.equal(desk, null);

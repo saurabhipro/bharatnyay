@@ -1,5 +1,6 @@
 "use client";
 
+import { WORDS } from "@/lib/site";
 import { isoDay, LIVE, shown } from "@/lib/live-desk";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import Link from "next/link";
@@ -525,8 +526,8 @@ export function DashboardScreen({ locale }: { locale: Locale }) {
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder={tx(locale, "Search loan number…", "ابحث برقم التمويل…")}
-                aria-label={tx(locale, "Search loan number", "بحث برقم التمويل")}
+                placeholder={`${tx(locale, ...WORDS.search)}…`}
+                aria-label={tx(locale, ...WORDS.search)}
               />
             </form>
             {registry.can("advance") ? (
@@ -911,7 +912,7 @@ export function MattersScreen({ locale, tab }: { locale: Locale; tab?: string })
       ),
     },
     { key: "batch", label: tx(locale, "Batch", "الدفعة"), value: (file) => file.batch },
-    { key: "loan", label: tx(locale, "Loan number", "رقم التمويل"), value: (file) => file.loanNumber },
+    { key: "loan", label: tx(locale, ...WORDS.ref), value: (file) => file.loanNumber },
     {
       key: "customer",
       label: tx(locale, "Customer", "العميل"),
@@ -924,10 +925,10 @@ export function MattersScreen({ locale, tab }: { locale: Locale; tab?: string })
       ),
     },
     { key: "emirate", label: geoLabel(useRegistry().prefs.dataset, locale), value: (file) => file.emirate },
-    { key: "lender", label: tx(locale, "Lender", "الممول"), value: (file) => file.lender, optional: true },
+    { key: "lender", label: tx(locale, ...WORDS.client), value: (file) => file.lender, optional: true },
     { key: "product", label: tx(locale, "Product", "المنتج"), value: (file) => file.product, optional: true },
     { key: "branch", label: tx(locale, "Branch", "الفرع"), value: (file) => file.branch, optional: true },
-    { key: "financed", label: tx(locale, "Financed", "المموَّل"), value: (file) => file.financed, money: true, sum: true },
+    { key: "financed", label: tx(locale, ...WORDS.value), value: (file) => file.financed, money: true, sum: true },
     { key: "pos", label: tx(locale, "Current POS", "الرصيد"), value: (file) => file.pos, money: true, sum: true },
     { key: "claim", label: tx(locale, "Claim", "المطالبة"), value: (file) => file.claim, money: true, sum: true, optional: true },
     {
@@ -962,7 +963,7 @@ export function MattersScreen({ locale, tab }: { locale: Locale; tab?: string })
     ...(steps.length
       ? [
           ...steps.map((step) => ({ key: `stage-${step.id}`, label: step.name, group: "stage", test: (file: CaseFile) => fileStageId(file) === step.id })),
-          ...MILESTONES.filter((code) => steps.every((step) => step.id !== code)).map((code) => ({
+          ...MILESTONES.filter((code) => !LIVE && steps.every((step) => step.id !== code)).map((code) => ({
             key: `stage-${code}`,
             label: names[code],
             group: "stage",
@@ -988,7 +989,7 @@ export function MattersScreen({ locale, tab }: { locale: Locale; tab?: string })
       color: (value) => stageColorFor(value),
     },
     { key: "emirate", label: geoLabel(useRegistry().prefs.dataset, locale), value: (file) => file.emirate },
-    { key: "lender", label: tx(locale, "Lender", "الممول"), value: (file) => file.lender },
+    { key: "lender", label: tx(locale, ...WORDS.client), value: (file) => file.lender },
     { key: "product", label: tx(locale, "Product", "المنتج"), value: (file) => file.product },
     { key: "batch", label: tx(locale, "Batch", "الدفعة"), value: (file) => file.batch },
     { key: "branch", label: tx(locale, "Branch", "الفرع"), value: (file) => file.branch },
@@ -998,7 +999,7 @@ export function MattersScreen({ locale, tab }: { locale: Locale; tab?: string })
 
   const measures: Measure<CaseFile>[] = [
     { key: "pos", label: tx(locale, "Current POS", "الرصيد"), value: (file) => file.pos, money: true },
-    { key: "financed", label: tx(locale, "Financed", "المموَّل"), value: (file) => file.financed, money: true },
+    { key: "financed", label: tx(locale, ...WORDS.value), value: (file) => file.financed, money: true },
     { key: "claim", label: tx(locale, "Claim", "المطالبة"), value: (file) => file.claim, money: true },
   ];
 
@@ -2005,7 +2006,7 @@ export function BillingScreen({ locale }: { locale: Locale }) {
               render: (row) => <RecordNo value={billNo(row.file.id, row.index)} onOpen={() => setOpenId(`${row.file.id}-${row.index}`)} />,
             },
             { key: "customer", label: tx(locale, "Customer", "العميل"), value: (row) => row.file.customer, optional: true },
-            { key: "lender", label: tx(locale, "Lender", "الممول"), value: (row) => row.file.lender },
+            { key: "lender", label: tx(locale, ...WORDS.client), value: (row) => row.file.lender },
             { key: "charge", label: tx(locale, "Charge", "الرسم"), value: (row) => row.charge.label },
             {
               key: "stage",
@@ -2052,7 +2053,7 @@ export function BillingScreen({ locale }: { locale: Locale }) {
               order: (["unbilled", "invoiced", "paid"] as const).map(word),
               color: (value) => chargeColor[(["unbilled", "invoiced", "paid"] as const).find((status) => word(status) === value) ?? "unbilled"],
             },
-            { key: "lender", label: tx(locale, "Lender", "الممول"), value: (row) => row.file.lender },
+            { key: "lender", label: tx(locale, ...WORDS.client), value: (row) => row.file.lender },
             { key: "case", label: tx(locale, "Case", "القضية"), value: (row) => row.file.caseNumber },
             { key: "stage", label: tx(locale, "Stage", "المرحلة"), value: (row) => names[row.charge.milestone] },
             {
@@ -2104,7 +2105,7 @@ export function BillingScreen({ locale }: { locale: Locale }) {
                   [tx(locale, "Stage", "المرحلة"), names[active.charge.milestone]],
                   [tx(locale, "Amount", "المبلغ"), formatMoney(active.charge.amount)],
                   [tx(locale, "Status", "الحالة"), word(active.charge.status)],
-                  [tx(locale, "Lender", "الممول"), active.file.lender],
+                  [tx(locale, ...WORDS.client), active.file.lender],
                   [tx(locale, "Customer", "العميل"), active.file.customer],
                 ]
               : []
@@ -2421,7 +2422,7 @@ function CaseTodo({ locale, file, node, diagram }: { locale: Locale; file: CaseF
       : node.role === "arbitrator"
         ? tx(locale, "Arbitrator", "المحكم")
         : node.role === "lender"
-          ? tx(locale, "Lender", "الممول")
+          ? tx(locale, ...WORDS.client)
           : node.role === "customer"
             ? tx(locale, "Customer", "العميل")
             : node.role === "platform"
@@ -2722,7 +2723,7 @@ export function MatterScreen({ locale, id, pane, onClose }: { locale: Locale; id
   const awardLines = file.awards.filter((line) => line.pod !== "na" || papers.award || readyDoc?.kind === "award");
   const focus = diagram ? stageFocus(diagram, stages, flowNode?.id) : undefined;
   const nextLabel =
-    !diagram && !customFlow && file.milestone.startsWith("hearing") && registry.viewer?.role === "arbitrator"
+    !diagram && (LIVE || !customFlow) && file.milestone.startsWith("hearing") && registry.viewer?.role === "arbitrator"
       ? tx(locale, "Record hearing & continue", "تسجيل الجلسة والمتابعة")
       : tx(locale, "Next stage", "المرحلة التالية");
   const detailed: FlowNode[] = diagram
@@ -2753,13 +2754,13 @@ export function MatterScreen({ locale, id, pane, onClose }: { locale: Locale; id
   const page = (
       <div className={pane ? "dk-page cf-pane-body" : "dk-page"}>
         <div className="cf-pin">
-        <ol className={diagram ? "cf-flow cf-flow-open" : "cf-flow"} style={{ ["--steps" as string]: String(nodes.length) }} aria-label={tx(locale, "Case flow", "مسار القضية")}>
+        <ol className={diagram || LIVE ? "cf-flow cf-flow-open" : "cf-flow"} style={{ ["--steps" as string]: String(nodes.length) }} aria-label={tx(locale, "Case flow", "مسار القضية")}>
           {nodes.map((node) => (
             <li
               key={node.key}
               className={node.state}
-              title={diagram ? tx(locale, `${node.title || node.label}. Open the workflow for every stage.`, `${node.title || node.label}. افتح مسار العمل لكل المراحل.`) : node.title || node.label}
-              onClick={diagram ? () => setFlowOpen(true) : undefined}
+              title={diagram || LIVE ? tx(locale, `${node.title || node.label}. Open the workflow for every stage.`, `${node.title || node.label}. افتح مسار العمل لكل المراحل.`) : node.title || node.label}
+              onClick={diagram || LIVE ? () => setFlowOpen(true) : undefined}
             >
               <small>
                 <node.icon size={12} strokeWidth={2.4} />
@@ -2793,7 +2794,7 @@ export function MatterScreen({ locale, id, pane, onClose }: { locale: Locale; id
             <div className="cf-amounts">
               {(
                 [
-                  [tx(locale, "Financed amount", "المبلغ المموَّل"), file.financed, Landmark, "#1e40af"],
+                  [tx(locale, ...WORDS.valueLong), file.financed, Landmark, "#1e40af"],
                   [tx(locale, "Current balance", "الرصيد الحالي"), file.pos, Wallet, "#0f766e"],
                   [tx(locale, "Claim amount", "مبلغ المطالبة"), file.claim, Scale, "#b45309"],
                 ] as const
@@ -2927,7 +2928,7 @@ export function MatterScreen({ locale, id, pane, onClose }: { locale: Locale; id
             <Fold icon={Users} title={tx(locale, "Parties and proceedings", "الأطراف والإجراءات")} initial={false}>
               <div className="cf-tabs" role="tablist">
                 <button type="button" role="tab" aria-selected={detail === "parties"} data-on={detail === "parties"} onClick={() => setDetail((value) => (value === "parties" ? null : "parties"))}>
-                  <Users size={13} /> {tx(locale, "Parties and facility", "الأطراف والتسهيل")}
+                  <Users size={13} /> {tx(locale, ...WORDS.parties)}
                 </button>
                 <button type="button" role="tab" aria-selected={detail === "proceedings"} data-on={detail === "proceedings"} onClick={() => setDetail((value) => (value === "proceedings" ? null : "proceedings"))}>
                   <Gavel size={13} /> {tx(locale, "Proceedings", "الإجراءات")}
@@ -2960,7 +2961,7 @@ export function MatterScreen({ locale, id, pane, onClose }: { locale: Locale; id
                     [tx(locale, "Phone", "الهاتف"), file.phone],
                     [tx(locale, "Address", "العنوان"), file.address],
                     [geoLabel(registry.prefs.dataset, locale), file.emirate],
-                    [tx(locale, "Facility no.", "رقم التسهيل"), file.loanNumber],
+                    [tx(locale, ...WORDS.refShort), file.loanNumber],
                     [tx(locale, "Tenure", "المدة"), file.tenure],
                     [tx(locale, "Agreement", "الاتفاق"), file.agreement],
                     [tx(locale, "Product", "المنتج"), file.product],
@@ -2980,7 +2981,7 @@ export function MatterScreen({ locale, id, pane, onClose }: { locale: Locale; id
                     [tx(locale, "File status", "حالة الملف"), file.locked ? tx(locale, "Locked at award", "مقفلة عند الحكم") : tx(locale, "Open", "مفتوحة")],
                     [tx(locale, "Batch", "الدفعة"), file.batch],
                     [tx(locale, "Region", "المنطقة"), file.region],
-                    [tx(locale, "Lender", "الممول"), file.lender],
+                    [tx(locale, ...WORDS.client), file.lender],
                     [tx(locale, "Law firm", "مكتب المحاماة"), file.lawFirm],
                     [tx(locale, "Next sitting", "الجلسة التالية"), file.deliveryDate],
                     [tx(locale, "Updated", "آخر تحديث"), file.updated],

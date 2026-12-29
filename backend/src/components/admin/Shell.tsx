@@ -1,6 +1,6 @@
 "use client";
 
-import { at, SITE_ID, SULHE } from "@/lib/site";
+import { at, DEMO, SITE_ID, SULHE } from "@/lib/site";
 import { Home } from "@/components/Home";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
@@ -94,7 +94,7 @@ function initials(name: string) {
 }
 
 /** Live desk sections that still show sample data. */
-const DEMO_SECTIONS = /\/workspace\/(mail|chat|workflow|website)(\/|$)/;
+const DEMO_SECTIONS = /\/workspace\/(mail|chat|website)(\/|$)/;
 
 export function Shell({ locale, children }: { locale: Locale; children: ReactNode }) {
   const router = useRouter();
@@ -234,8 +234,9 @@ export function Shell({ locale, children }: { locale: Locale; children: ReactNod
   return (
     <div className="dk" {...frame}>
       <header className="dk-bar">
-        <Link href={localePath(locale, "/workspace")} className="dk-logo" title={prefs.orgName}>
-          <Brand logo={prefs.logo} name={prefs.orgName} />
+        <Link href={localePath(locale, "/workspace")} className="dk-logo" title={LIVE ? registry.platform.name : prefs.orgName}>
+          {/* on real data the platform keeps its name; the open tenant is named in the list beside it */}
+          <Brand logo={LIVE ? registry.platform.logo : prefs.logo} name={LIVE ? registry.platform.name : prefs.orgName} />
         </Link>
         {isPlatformRole(viewer.role) ? (
           <div className="dk-switch">
@@ -258,7 +259,7 @@ export function Shell({ locale, children }: { locale: Locale; children: ReactNod
                 aria-label={locale === "ar" ? "الجهة" : "Tenant"}
                 onChange={(event) => (event.target.value ? openTenant(event.target.value) : closeTenant())}
               >
-                <option value="">{locale === "ar" ? "كل الجهات" : "All tenants"}</option>
+                <option value="">{LIVE ? (locale === "ar" ? `كل الجهات (${tenants.length})` : `All tenants (${tenants.length})`) : locale === "ar" ? "كل الجهات" : "All tenants"}</option>
                 {tenants.map((item) => (
                   <option key={item.id} value={item.id}>{item.name}</option>
                 ))}
@@ -356,6 +357,12 @@ export function Shell({ locale, children }: { locale: Locale; children: ReactNod
         </div>
       </header>
       <main className="dk-main" key={path}>
+        {allowed && DEMO && !DEMO_SECTIONS.test(path) ? (
+          <p className="dk-demo" role="note">
+            <b>{locale === "ar" ? "تجريبي" : "Demo"}</b>
+            {locale === "ar" ? "كل الأشخاص والشركات والقضايا هنا من نسج الخيال. تُعاد البيانات إلى أصلها كل ليلة." : "All people, companies and cases here are made up. The data goes back to the start every night."}
+          </p>
+        ) : null}
         {allowed && LIVE && DEMO_SECTIONS.test(path) ? (
           <p className="dk-demo" role="note">
             <b>{locale === "ar" ? "تجريبي" : "Demo"}</b>

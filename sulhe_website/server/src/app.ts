@@ -7,10 +7,13 @@ import { Readable } from 'node:stream';
  * The one address of Sulhe: the website, the workspace (a separate Next.js app) and the API behind both.
  * `base` is where all of it lives: "/sulh" on bharatnyay.com for now, empty on sulh.com.
  */
-export type Settings = { sulhe: string; portal: string; platform: string; key: string; base?: string; dist?: string; trust?: number; index?: boolean };
+export type Settings = { sulhe: string; portal: string; platform: string; key: string; base?: string; dist?: string; trust?: number; index?: boolean; demo?: boolean };
 /* Sulhe names its cookie bn_session. BharatNyay uses that name on the same domain, so this site has its own name for it. */
 const COOKIE = 'sulh_session', session = (h = '') => h.match(/(?:^|;\s*)sulh_session=([\w-]+)/)?.[1];
 const LATER = 'Notices, orders, awards and statements for Sulhe are not ready yet. Their wording has to be approved for the UAE first.';
+
+/* The demo accounts are public, so they may not add people, change the lists, load files or write to anyone. */
+const SHUT = 'This is switched off in the demo.';
 
 export function createApp(s: Settings) {
   const app = express(), site = express.Router(), base = (s.base ?? '').replace(/\/+$/, ''), dist = path.resolve(s.dist ?? '../client/dist'), portal = new URL(s.portal), api = s.sulhe.replace(/\/+$/, ''); app.disable('x-powered-by'); if (s.trust) app.set('trust proxy', s.trust);
@@ -23,6 +26,7 @@ export function createApp(s: Settings) {
   site.all('/api/v1/{*any}', (q, r, next) => {
     let a = '', b = ''; try { [a = '', b = ''] = target(q).parts.map(x => x.toLowerCase()); } catch { r.status(400).json({ error: 'Bad address.' }); return; }
     if (['pdf', 'invoice', 'pack', 'respond'].includes(a) || (a === 'act' && b === 'pack')) { r.status(409).json({ error: LATER }); return; }
+    if (s.demo && q.method === 'POST' && (['invite', 'import', 'award'].includes(a) || (a === 'act' && ['master', 'link'].includes(b)))) { r.status(403).json({ error: SHUT }); return; }
     if (a !== 'act' || b !== 'move' || q.method !== 'POST') return next();
     json(q, r, e => { if (e) return next(e); if (q.body?.mail) r.status(409).json({ error: LATER }); else next(); }); // moving a case may also email its notice
   });
